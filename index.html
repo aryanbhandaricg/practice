@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#352451">
+  <meta name="description" content="Pre-order campus canteen food and collect it when it is ready.">
+  <title>QueueLess Campus · Canteen</title>
+  <link rel="icon" type="image/webp" href="assets/canteen-logo.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="order-rules.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <div id="petals" class="petals" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#home" aria-label="QueueLess Campus home">
+        <img class="brand-mark" src="assets/canteen-logo.webp" width="56" height="56" alt="">
+        <span>QueueLess<small>CAMPUS CANTEEN</small></span>
+      </a>
+      <form id="search-form" class="search" role="search">
+        <span class="magnifier" aria-hidden="true"></span><label class="sr-only" for="menu-search">Search the menu</label>
+        <input id="menu-search" type="search" placeholder="Find a dish">
+        <button type="submit" class="text-button">Search</button>
+      </form>
+      <div class="header-actions">
+        <button id="theme-toggle" class="button outline" type="button">Dark mode</button>
+        <a class="cart-shortcut" href="#cart">Cart <span id="cart-count" class="count">0</span></a>
+      </div>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="#home" data-view="home">Home</a>
+        <a href="#menu" data-view="menu">Menu</a>
+        <a href="#orders" data-view="orders">My orders</a>
+        <a href="#wallet" data-view="wallet">Wallet</a>
+        <a href="#feedback" data-view="feedback">Feedback</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <section id="view-home" class="view" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot"></span><span id="canteen-status">Taking pre-orders</span></p>
+          <h1 id="home-title">Winter at<br><em>the canteen.</em></h1>
+          <p>Masala chai, warm bites, and a pickup time that fits your break.</p>
+          <a class="button seasonal" href="#menu">Explore the menu</a>
+        </div>
+        <figure class="hero-picture">
+          <img src="assets/winter-hero.webp" width="1400" height="1050"
+            alt="A steaming cup of masala chai and a plate of gajar halwa beside a frosted window" fetchpriority="high">
+          <figcaption><span>WINTER FAVOURITES</span><strong>Masala Chai &amp; Gajar Halwa</strong></figcaption>
+        </figure>
+      </div>
+
+      <section class="home-section" aria-labelledby="specials-title">
+        <div class="section-heading"><h2 id="specials-title">Winter specials</h2><a class="button outline" href="#menu">View full menu</a></div>
+        <div id="winter-specials" class="menu-grid"></div>
+      </section>
+      <section class="waste-story home-section" aria-labelledby="waste-story-title">
+        <div class="waste-photos">
+          <img src="assets/canteen-prep.webp" width="900" height="650" loading="lazy"
+            alt="Canteen staff portioning food into reusable trays">
+          <img src="assets/canteen-leftovers.webp" width="700" height="650" loading="lazy"
+            alt="A kitchen scale and tray set out to record leftovers after service">
+        </div>
+        <div class="waste-copy">
+          <p class="eyebrow">FOOD WASTE</p>
+          <h2 id="waste-story-title">Cook what campus will eat.</h2>
+          <p>Pre-orders give the kitchen a count of portions before the lunch rush. Pickup check-in gives staff a reason to wait before preparing unpaid orders.</p>
+          <p>Staff can record what they made, served and discarded, then plan the next service using those numbers.</p>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-menu" class="view inside-view" aria-labelledby="menu-title" hidden>
+      <div class="page-heading">
+        <div><p class="eyebrow">CAMPUS CANTEEN</p><h1 id="menu-title">Explore the menu</h1><p>Choose a dish and build your pickup order.</p></div>
+        <a class="button outline" href="#cart">View cart</a>
+      </div>
+      <div class="section-heading">
+        <h2 id="browse-title">All dishes</h2>
+        <label>Diet<select id="diet-filter"><option value="all">All dishes</option><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option></select></label>
+      </div>
+      <div id="categories" class="filters" aria-label="Menu categories"></div>
+      <div id="menu-grid" class="menu-grid expanded-menu"></div>
+    </section>
+
+    <section id="view-cart" class="view inside-view" aria-labelledby="cart-heading" hidden>
+      <div class="page-heading"><div><p class="eyebrow">PICKUP ORDER</p><h1 id="cart-heading">Cart &amp; payment</h1><p>Choose a pickup window and how to pay.</p></div><a class="button outline" href="#menu">Back to menu</a></div>
+      <div class="checkout-layout">
+        <section class="ticket" aria-labelledby="cart-title">
+          <div class="ticket-top"><span class="eyebrow">PICKUP ORDER</span><span id="ticket-count">0 items</span></div>
+          <h2 id="cart-title">Your order</h2>
+          <p id="empty-cart" class="empty-cart">Your cart is empty. Add something from the menu to get started.</p>
+          <div id="cart-items" class="cart-items"></div>
+          <dl class="bill">
+            <div><dt>Subtotal</dt><dd id="cart-total">₹0</dd></div>
+            <div id="wallet-discount-row" hidden><dt>Wallet applied</dt><dd id="wallet-discount">₹0</dd></div>
+            <div class="bill-total"><dt>Amount to pay</dt><dd id="bill-total">₹0</dd></div>
+          </dl>
+          <button id="clear-cart" class="text-button" type="button" data-action="clear-cart" hidden>Clear cart</button>
+        </section>
+        <form id="checkout-form" class="panel form-panel" autocomplete="off">
+            <h2>Pickup and payment</h2>
+            <label>Display name<input id="student-name" name="student" maxlength="40" placeholder="e.g. Asha"
+                required></label>
+            <label>Phone number<input id="student-phone" name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="e.g. 0000000001" aria-describedby="phone-help" required></label>
+            <p id="phone-help" class="form-hint">Use a fictional 10-digit number. It links orders and wallet credits in this browser.</p>
+            <label>Pickup window<select id="pickup-slot" name="slot" required></select></label>
+            <label class="checkbox"><input id="apply-wallet" type="checkbox"> <span id="wallet-option">Use canteen wallet</span></label>
+            <fieldset class="payment-methods">
+              <legend>Payment method</legend>
+              <label><input type="radio" name="method" value="upi" checked> Pay online · UPI simulation</label>
+              <label><input type="radio" name="method" value="counter"> Pay at counter</label>
+            </fieldset>
+            <div id="upi-payment" class="upi-payment" hidden>
+              <img src="assets/upi-practice-qr.png" width="150" height="150" alt="Scannable QR with QueueLess Campus practice payment instructions">
+              <div><h3>Scan for UPI practice</h3><p>The QR opens practice instructions. Confirm the simulated payment below to place the order.</p>
+                <button id="fail-payment" class="text-button" type="button">Simulate payment failure</button></div>
+            </div>
+            <p id="counter-help" class="form-hint" hidden>Check in with staff at the counter before preparation starts. Unchecked orders expire 5 minutes after the pickup window ends.</p>
+            <p id="checkout-feedback" class="form-feedback" role="status"></p>
+            <button id="place-order" class="button primary" type="submit">Confirm simulated payment</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-orders" class="view inside-view" aria-labelledby="orders-title" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">STUDENT PICKUP</p>
+          <h1 id="orders-title">My orders</h1>
+          <p>Show your pickup code to staff when your order is ready.</p>
+        </div>
+        <a class="button primary" href="#menu">Back to menu</a>
+      </div>
+      <section class="order-section"><h2>Active orders</h2><div id="student-orders" class="order-list"></div></section>
+      <section class="order-section"><h2>Previous orders</h2><div id="previous-orders" class="order-list"></div></section>
+      <p id="sync-state" class="sync-state" role="status"></p>
+    </section>
+
+    <section id="view-wallet" class="view inside-view" aria-labelledby="wallet-title" hidden>
+      <div class="page-heading"><div><p class="eyebrow">CANTEEN CREDIT</p><h1 id="wallet-title">My wallet</h1><p>Use your cancellation credit on canteen orders within 14 days.</p></div><a class="button outline" href="#menu">Explore the menu</a></div>
+      <div class="wallet-card"><p>Available balance</p><strong id="wallet-balance">₹0</strong><p id="wallet-profile"></p></div>
+      <section class="order-section"><h2>Credit history</h2><div id="wallet-history" class="order-list"></div></section>
+    </section>
+
+    <section id="view-feedback" class="view inside-view" aria-labelledby="feedback-title" hidden>
+      <div class="page-heading"><div><p class="eyebrow">CAMPUS CANTEEN</p><h1 id="feedback-title">Feedback &amp; complaints</h1><p>Tell us what worked or report a problem with your visit.</p></div></div>
+      <div class="feedback-layout">
+        <form id="feedback-form" class="panel form-panel" data-kind="Feedback">
+          <h2>Rate your experience</h2>
+          <label>Overall rating<select name="rating" required><option value="">Select a rating</option><option value="5">5 · Excellent</option><option value="4">4 · Good</option><option value="3">3 · Okay</option><option value="2">2 · Poor</option><option value="1">1 · Very poor</option></select></label>
+          <label>Comments<textarea name="message" rows="4" maxlength="600"></textarea></label>
+          <button type="submit" class="button primary">Send feedback</button>
+        </form>
+        <form id="complaint-form" class="panel form-panel" data-kind="Complaint">
+          <h2>Report a problem</h2>
+          <label>Order number (optional)<input name="order" placeholder="e.g. Q-104" maxlength="12"></label>
+          <label>What happened?<textarea name="message" rows="4" maxlength="600" required></textarea></label>
+          <button type="submit" class="button primary">Submit complaint</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-staff" class="view inside-view" aria-labelledby="staff-title" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">CANTEEN OPERATIONS</p>
+          <h1 id="staff-title" tabindex="-1">Staff desk</h1>
+          <p>Prepare orders, manage pickup, and plan the next service.</p>
+        </div>
+        <div id="staff-actions" class="button-row" hidden>
+          <button type="button" id="toggle-orders" data-action="toggle-orders" class="button outline">Pause new
+            orders</button>
+          <button type="button" id="staff-lock" class="button outline">Lock desk</button>
+        </div>
+      </div>
+      <form id="staff-access" class="panel form-panel staff-access" aria-labelledby="staff-access-title">
+        <h2 id="staff-access-title">Staff access</h2>
+        <label>Password<input id="staff-password" type="password" autocomplete="current-password"
+            aria-describedby="staff-access-feedback" required></label>
+        <p id="staff-access-feedback" class="form-feedback" role="alert"></p>
+        <div class="button-row">
+          <button type="submit" class="button primary">Unlock staff desk</button>
+          <a class="button outline" href="#board">Pickup board</a>
+        </div>
+      </form>
+      <nav id="staff-nav" class="staff-nav" aria-label="Staff navigation" hidden>
+        <button type="button" data-panel="queue">Order queue</button>
+        <button type="button" data-panel="inventory">Menu management</button>
+        <button type="button" data-panel="insights">Insights &amp; waste</button>
+        <button type="button" data-panel="sales">Sales</button>
+        <button type="button" data-panel="feedback">Feedback inbox</button>
+        <a href="#board">Pickup board</a>
+      </nav>
+      <section id="panel-queue" class="staff-panel" hidden>
+        <form id="capacity-form" class="panel capacity-panel">
+          <div>
+            <h2>Pickup capacity</h2>
+            <p>Maximum orders per 10-minute window.</p>
+          </div>
+          <label><span class="sr-only">Orders per window</span><input id="slot-capacity" name="capacity" type="number"
+              min="1" max="30" required></label>
+          <button class="button outline" type="submit">Save capacity</button>
+        </form>
+        <div class="staff-layout">
+          <section aria-labelledby="queue-title">
+            <div class="section-heading">
+              <h2 id="queue-title">Orders</h2><label><span class="sr-only">Filter orders</span><select
+                  id="queue-filter">
+                  <option value="active">Active orders</option>
+                  <option value="all">All orders</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Uncollected">Uncollected</option>
+                  <option value="Expired">Expired</option>
+                </select></label>
+            </div>
+            <div id="staff-orders" class="order-list"></div>
+          </section>
+          <aside class="panel prep-panel">
+            <p class="eyebrow">KITCHEN</p>
+            <h2>Batch prep</h2>
+            <p>Portions to prepare by pickup window.</p>
+            <div id="batch-list"></div>
+          </aside>
+        </div>
+      </section>
+      <section id="panel-inventory" class="staff-panel" hidden>
+        <div class="staff-layout">
+          <section aria-labelledby="inventory-title">
+            <div class="section-heading">
+              <h2 id="inventory-title">Menu and stock</h2>
+            </div>
+            <div id="inventory-list" class="inventory-list"></div>
+          </section>
+          <form id="menu-form" class="panel form-panel">
+            <h2 id="menu-form-title">Add a dish</h2>
+            <input type="hidden" name="id" value="">
+            <label>Dish name<input name="name" maxlength="50" required></label>
+            <label>Description<textarea name="description" rows="2" maxlength="120" required></textarea></label>
+            <label>Category<select name="category">
+                <option>Meals</option>
+                <option>Snacks</option>
+                <option>Drinks</option>
+                <option>Desserts</option>
+              </select></label>
+            <div class="field-pair"><label>Price (₹)<input name="price" type="number" min="1" max="9999"
+                  required></label><label>Stock<input name="stock" type="number" min="0" max="999" required></label>
+            </div>
+            <label>Dietary or ingredient label<input name="diet" maxlength="60"
+                placeholder="e.g. Contains dairy"></label>
+            <label>Food type<select name="dietType" required><option value="">Choose a type</option><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option></select></label>
+            <label>Dish photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+            <p class="form-hint">JPEG, PNG or WebP, up to 5 MB. The photo is resized before saving.</p>
+            <label class="checkbox"><input name="available" type="checkbox" checked> Available to order</label>
+            <div class="button-row"><button class="button primary" type="submit">Save dish</button><button type="button"
+                class="text-button" data-action="reset-menu" hidden id="cancel-edit">Cancel edit</button></div>
+          </form>
+        </div>
+      </section>
+      <section id="panel-insights" class="staff-panel" hidden>
+        <div class="section-heading">
+          <h2>Daily insights</h2><label>Order date<input id="insight-date" type="date" required></label>
+        </div>
+        <div id="insight-totals" class="metric-grid"></div>
+        <div class="staff-layout">
+          <section class="panel" aria-labelledby="demand-title">
+            <h2 id="demand-title">Demand by dish</h2>
+            <p id="demand-note"></p>
+            <div class="table-scroll" id="demand-table"></div>
+          </section>
+          <form id="waste-form" class="panel form-panel">
+            <h2>Prep and waste log</h2>
+            <p>Use the selected date. Count portions from online orders and walk-ins.</p>
+            <label>Dish<select name="item" required id="waste-dish"></select></label>
+            <div class="field-pair"><label>Made<input name="made" type="number" min="0" max="9999"
+                  required></label><label>Served<input name="served" type="number" min="0" max="9999" required></label>
+            </div>
+            <label>Discarded<input name="discarded" type="number" min="0" max="9999" required></label>
+            <p id="waste-balance" class="muted">Enter counts to see portions still unaccounted for.</p>
+            <button type="submit" class="button primary">Save daily counts</button>
+          </form>
+        </div>
+      </section>
+      <section id="panel-sales" class="staff-panel" hidden>
+        <div class="section-heading"><h2>Sales report</h2><label>Transaction date<input id="sales-date" type="date" required></label></div>
+        <div id="sales-totals" class="metric-grid"></div>
+        <div class="panel"><div class="section-heading"><h2>Transactions</h2><button id="download-sales" class="button outline" type="button">Download CSV</button></div>
+          <p class="form-hint">UPI amounts are simulated. Net collections count payments minus refunds. Wallet movements are listed separately.</p>
+          <div id="sales-table" class="table-scroll"></div>
+        </div>
+      </section>
+      <section id="panel-feedback" class="staff-panel" hidden>
+        <div class="section-heading"><h2>Feedback inbox</h2></div><div id="staff-feedback" class="order-list"></div>
+      </section>
+    </section>
+
+    <section id="view-board" class="view inside-view" aria-labelledby="board-title" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">COUNTER DISPLAY</p>
+          <h1 id="board-title">Ready for pickup</h1>
+          <p>Keep your pickup code ready to show at the counter.</p>
+        </div><a class="button outline" href="#staff">Back to staff desk</a>
+      </div>
+      <div id="pickup-board" class="board-grid"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <strong>QueueLess Campus</strong>
+    <nav class="footer-links" aria-label="Footer"><a href="#board">Pickup board</a><a href="#staff">Staff access</a></nav>
+    <button id="petal-toggle" class="text-button" type="button">Pause falling petals</button>
+  </footer>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <dialog id="action-dialog" aria-labelledby="dialog-title">
+    <form method="dialog" id="dialog-form" class="form-panel">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-description"></p>
+      <div id="dialog-fields"></div>
+      <div class="button-row"><button class="button outline" value="cancel" formnovalidate
+          type="submit">Back</button><button class="button primary" value="confirm" id="dialog-confirm"
+          type="submit">Confirm</button></div>
+    </form>
+  </dialog>
+</body>
+
+</html>
